@@ -6,6 +6,8 @@
 
 > Неофициальный проект. Hermes Agent принадлежит Nous Research. Этот репозиторий не связан с Nous Research и не является официальной поставкой Hermes.
 
+![Hermes Agent на русском](screenshots/hermes-agent-ru.jpg)
+
 ## Что делает скрипт
 
 - Находит локальный checkout Hermes Agent: по умолчанию `~/.hermes/hermes-agent`.
@@ -21,7 +23,7 @@
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/hermes-agent-ru.git
+git clone https://github.com/<your-github-login>/hermes-agent-ru.git
 cd hermes-agent-ru
 ./install.sh
 ```
