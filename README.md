@@ -23,7 +23,7 @@
 ## Быстрый старт
 
 ```bash
-git clone https://github.com/<your-github-login>/hermes-agent-ru.git
+git clone https://github.com/ankravec/hermes-agent-ru.git
 cd hermes-agent-ru
 ./install.sh
 ```
