@@ -1,0 +1,1378 @@
+diff --git a/apps/desktop/electron/main.cjs b/apps/desktop/electron/main.cjs
+index c71afae7c..15634564c 100644
+--- a/apps/desktop/electron/main.cjs
++++ b/apps/desktop/electron/main.cjs
+@@ -3376,29 +3376,29 @@ function sendWindowStateChanged(nextIsFullscreen) {
+ function buildApplicationMenu() {
+   const template = []
+   const checkForUpdatesItem = {
+-    label: 'Check for Updates…',
++    label: 'Проверить обновления...',
+     click: () => sendOpenUpdatesRequested()
+   }
+   if (IS_MAC) {
+     template.push({
+       label: APP_NAME,
+       submenu: [
+-        { label: `About ${APP_NAME}`, click: () => showAboutPanelFresh() },
++        { label: `О ${APP_NAME}`, click: () => showAboutPanelFresh() },
+         checkForUpdatesItem,
+         { type: 'separator' },
+-        { role: 'services' },
++        { label: 'Службы', role: 'services' },
+         { type: 'separator' },
+-        { role: 'hide' },
+-        { role: 'hideOthers' },
+-        { role: 'unhide' },
++        { label: `Скрыть ${APP_NAME}`, role: 'hide' },
++        { label: 'Скрыть остальные', role: 'hideOthers' },
++        { label: 'Показать все', role: 'unhide' },
+         { type: 'separator' },
+-        { role: 'quit' }
++        { label: `Завершить ${APP_NAME}`, role: 'quit' }
+       ]
+     })
+   }
+ 
+   template.push({
+-    label: 'File',
++    label: 'Файл',
+     submenu: [
+       IS_MAC
+         ? {
+@@ -3410,40 +3410,40 @@ function buildApplicationMenu() {
+                 mainWindow?.close()
+               }
+             },
+-            label: 'Close'
++            label: 'Закрыть'
+           }
+-        : { role: 'quit' }
++        : { label: `Завершить ${APP_NAME}`, role: 'quit' }
+     ]
+   })
+   template.push({
+-    label: 'Edit',
++    label: 'Правка',
+     submenu: [
+-      { role: 'undo' },
+-      { role: 'redo' },
++      { label: 'Отменить', role: 'undo' },
++      { label: 'Повторить', role: 'redo' },
+       { type: 'separator' },
+-      { role: 'cut' },
+-      { role: 'copy' },
+-      { role: 'paste' },
+-      { role: 'delete' },
+-      { role: 'selectAll' }
++      { label: 'Вырезать', role: 'cut' },
++      { label: 'Копировать', role: 'copy' },
++      { label: 'Вставить', role: 'paste' },
++      { label: 'Удалить', role: 'delete' },
++      { label: 'Выбрать все', role: 'selectAll' }
+     ]
+   })
+   template.push({
+-    label: 'View',
++    label: 'Вид',
+     submenu: [
+-      { role: 'reload' },
+-      { role: 'forceReload' },
+-      { role: 'toggleDevTools' },
++      { label: 'Перезагрузить', role: 'reload' },
++      { label: 'Принудительно перезагрузить', role: 'forceReload' },
++      { label: 'Инструменты разработчика', role: 'toggleDevTools' },
+       { type: 'separator' },
+       {
+-        label: 'Actual Size',
++        label: 'Реальный размер',
+         accelerator: 'CommandOrControl+0',
+         click: () => {
+           setAndPersistZoomLevel(mainWindow, 0)
+         }
+       },
+       {
+-        label: 'Zoom In',
++        label: 'Увеличить',
+         accelerator: 'CommandOrControl+Plus',
+         click: () => {
+           if (mainWindow && !mainWindow.isDestroyed()) {
+@@ -3452,7 +3452,7 @@ function buildApplicationMenu() {
+         }
+       },
+       {
+-        label: 'Zoom Out',
++        label: 'Уменьшить',
+         accelerator: 'CommandOrControl+-',
+         click: () => {
+           if (mainWindow && !mainWindow.isDestroyed()) {
+@@ -3461,17 +3461,24 @@ function buildApplicationMenu() {
+         }
+       },
+       { type: 'separator' },
+-      { role: 'togglefullscreen' }
++      { label: 'Во весь экран', role: 'togglefullscreen' }
+     ]
+   })
+   template.push({
+-    label: 'Window',
++    label: 'Окно',
+     submenu: IS_MAC
+-      ? [{ role: 'minimize' }, { role: 'zoom' }, { role: 'front' }]
+-      : [{ role: 'minimize' }, { role: 'close' }]
++      ? [
++          { label: 'Свернуть', role: 'minimize' },
++          { label: 'Масштаб', role: 'zoom' },
++          { label: 'Все окна вперед', role: 'front' }
++        ]
++      : [
++          { label: 'Свернуть', role: 'minimize' },
++          { label: 'Закрыть', role: 'close' }
++        ]
+   })
+   template.push({
+-    label: 'Help',
++    label: 'Справка',
+     role: 'help',
+     submenu: [checkForUpdatesItem]
+   })
+diff --git a/apps/desktop/src/components/chat/intro.tsx b/apps/desktop/src/components/chat/intro.tsx
+index f7784855e..dd6b5dcee 100644
+--- a/apps/desktop/src/components/chat/intro.tsx
++++ b/apps/desktop/src/components/chat/intro.tsx
+@@ -1,5 +1,7 @@
+ import { type CSSProperties, useState } from 'react'
+ 
++import { useI18n } from '@/i18n'
++
+ import introCopyJsonl from './intro-copy.jsonl?raw'
+ 
+ type IntroCopy = {
+@@ -41,6 +43,29 @@ const FALLBACK_COPY: IntroCopy[] = [
+   }
+ ]
+ 
++const RU_NEUTRAL_COPY: IntroCopy[] = [
++  {
++    headline: 'С чего начнем?',
++    body: 'Спросите что угодно, вставьте ошибку или укажите репозиторий. Я прочитаю код, запущу инструменты и помогу довести задачу до результата.'
++  },
++  {
++    headline: 'Что делаем сегодня?',
++    body: 'Опишите задачу своими словами. Я подберу инструменты, проверю детали и аккуратно проведу работу.'
++  },
++  {
++    headline: 'Можно начать с любого места.',
++    body: 'Пришлите путь к файлу, traceback или черновую идею. Я разберусь, предложу следующий шаг и сохраню работу обратимой.'
++  },
++  {
++    headline: 'Рабочее пространство в одном запросе.',
++    body: 'Ищу по репозиторию, редактирую файлы, запускаю тесты и открываю PR. Скажите цель, а механическую часть я возьму на себя.'
++  },
++  {
++    headline: 'Готов, когда вы готовы.',
++    body: 'Напишите задачу, вопрос или фрагмент. Я помню сессию, проверяю источники и спрашиваю, когда нужно уточнение.'
++  }
++]
++
+ function normalizeKey(value?: string): string {
+   return (value || '').trim().toLowerCase()
+ }
+@@ -144,9 +169,13 @@ function pickCopy(copies: IntroCopy[], seed = 0): IntroCopy {
+ 
+ const WORDMARK = 'HERMES AGENT'
+ 
+-function resolveCopy(personality?: string, seed?: number): IntroCopy {
++function resolveCopy(personality?: string, seed?: number, locale?: string): IntroCopy {
+   const personalityKey = normalizeKey(personality)
+ 
++  if (locale === 'ru' && NEUTRAL_PERSONALITIES.has(personalityKey)) {
++    return pickCopy(RU_NEUTRAL_COPY, seed)
++  }
++
+   const copies = NEUTRAL_PERSONALITIES.has(personalityKey)
+     ? INTRO_COPY_BY_PERSONALITY[personalityKey] || neutralCopy()
+     : INTRO_COPY_BY_PERSONALITY[personalityKey] || fallbackCopyForPersonality(personalityKey)
+@@ -155,8 +184,9 @@ function resolveCopy(personality?: string, seed?: number): IntroCopy {
+ }
+ 
+ export function Intro({ personality, seed }: IntroProps) {
++  const { locale } = useI18n()
+   const [mountSeed] = useState(() => Math.floor(Math.random() * 100000))
+-  const copy = resolveCopy(personality, mountSeed + (seed ?? 0))
++  const copy = resolveCopy(personality, mountSeed + (seed ?? 0), locale)
+ 
+   return (
+     <div
+diff --git a/apps/desktop/src/i18n/catalog.ts b/apps/desktop/src/i18n/catalog.ts
+index 19556cb45..d79277852 100644
+--- a/apps/desktop/src/i18n/catalog.ts
++++ b/apps/desktop/src/i18n/catalog.ts
+@@ -1,5 +1,6 @@
+ import { en } from './en'
+ import { ja } from './ja'
++import { ru } from './ru'
+ import type { Locale, Translations } from './types'
+ import { zh } from './zh'
+ import { zhHant } from './zh-hant'
+@@ -8,5 +9,6 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
+   en,
+   zh,
+   'zh-hant': zhHant,
+-  ja
++  ja,
++  ru
+ }
+diff --git a/apps/desktop/src/i18n/context.test.tsx b/apps/desktop/src/i18n/context.test.tsx
+index 3028c86ff..6d0e48587 100644
+--- a/apps/desktop/src/i18n/context.test.tsx
++++ b/apps/desktop/src/i18n/context.test.tsx
+@@ -27,6 +27,7 @@ function LanguageProbe({ target = 'zh' }: { target?: Locale }) {
+ describe('I18nProvider', () => {
+   afterEach(() => {
+     cleanup()
++    window.localStorage.clear()
+     vi.restoreAllMocks()
+   })
+ 
+@@ -95,6 +96,27 @@ describe('I18nProvider', () => {
+     expect(configClient.saveConfig).not.toHaveBeenCalled()
+   })
+ 
++  it('keeps the remembered desktop locale when config loading fails during profile reload', async () => {
++    window.localStorage.setItem('hermes.desktop.locale', 'ru')
++
++    const configClient: I18nConfigClient = {
++      getConfig: vi.fn().mockRejectedValue(new Error('config unavailable')),
++      saveConfig: vi.fn()
++    }
++
++    render(
++      <I18nProvider configClient={configClient}>
++        <LanguageProbe />
++      </I18nProvider>
++    )
++
++    await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
++
++    expect(screen.getByTestId('locale').textContent).toBe('ru')
++    expect(screen.getByTestId('save').textContent).toBe('Сохранить')
++    expect(configClient.saveConfig).not.toHaveBeenCalled()
++  })
++
+   it('loads zh-hant from display.language config', async () => {
+     const configClient: I18nConfigClient = {
+       getConfig: vi.fn().mockResolvedValue({ display: { language: 'zh-TW' } }),
+@@ -133,6 +155,66 @@ describe('I18nProvider', () => {
+     expect(configClient.saveConfig).not.toHaveBeenCalled()
+   })
+ 
++  it('loads ru from display.language config', async () => {
++    const configClient: I18nConfigClient = {
++      getConfig: vi.fn().mockResolvedValue({ display: { language: 'ru-RU' } }),
++      saveConfig: vi.fn()
++    }
++
++    render(
++      <I18nProvider configClient={configClient}>
++        <LanguageProbe />
++      </I18nProvider>
++    )
++
++    await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
++
++    expect(screen.getByTestId('locale').textContent).toBe('ru')
++    expect(screen.getByTestId('save').textContent).toBe('Сохранить')
++    expect(configClient.saveConfig).not.toHaveBeenCalled()
++  })
++
++  it('lets a non-default configured locale replace a stale remembered default', async () => {
++    window.localStorage.setItem('hermes.desktop.locale', 'en')
++
++    const configClient: I18nConfigClient = {
++      getConfig: vi.fn().mockResolvedValue({ display: { language: 'ru' } }),
++      saveConfig: vi.fn()
++    }
++
++    render(
++      <I18nProvider configClient={configClient}>
++        <LanguageProbe />
++      </I18nProvider>
++    )
++
++    await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
++
++    expect(screen.getByTestId('locale').textContent).toBe('ru')
++    expect(window.localStorage.getItem('hermes.desktop.locale')).toBe('ru')
++  })
++
++  it('keeps the remembered desktop locale when a loaded profile has its own default language', async () => {
++    window.localStorage.setItem('hermes.desktop.locale', 'ru')
++
++    const configClient: I18nConfigClient = {
++      getConfig: vi.fn().mockResolvedValue({ display: { language: 'en' } }),
++      saveConfig: vi.fn()
++    }
++
++    render(
++      <I18nProvider configClient={configClient}>
++        <LanguageProbe />
++      </I18nProvider>
++    )
++
++    await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
++
++    expect(screen.getByTestId('locale').textContent).toBe('ru')
++    expect(screen.getByTestId('save').textContent).toBe('Сохранить')
++    expect(configClient.saveConfig).not.toHaveBeenCalled()
++  })
++
+   it('does not overwrite unsupported configured languages', async () => {
+     const configClient: I18nConfigClient = {
+       getConfig: vi.fn().mockResolvedValue({ display: { language: 'de' } }),
+@@ -197,7 +279,7 @@ describe('I18nProvider', () => {
+ 
+     render(
+       <I18nProvider configClient={configClient}>
+-        <LanguageProbe target="ja" />
++        <LanguageProbe target="ru" />
+       </I18nProvider>
+     )
+ 
+@@ -205,8 +287,8 @@ describe('I18nProvider', () => {
+     fireEvent.click(screen.getByRole('button', { name: 'switch' }))
+ 
+     await waitFor(() => expect(saveConfig).toHaveBeenCalledTimes(1))
+-    expect(saveConfig).toHaveBeenCalledWith({ display: { language: 'ja', skin: 'mono' } })
+-    expect(screen.getByTestId('locale').textContent).toBe('ja')
++    expect(saveConfig).toHaveBeenCalledWith({ display: { language: 'ru', skin: 'mono' } })
++    expect(screen.getByTestId('locale').textContent).toBe('ru')
+   })
+ 
+   it('rolls back the visible locale when saving fails', async () => {
+diff --git a/apps/desktop/src/i18n/context.tsx b/apps/desktop/src/i18n/context.tsx
+index 103a63047..119a878b4 100644
+--- a/apps/desktop/src/i18n/context.tsx
++++ b/apps/desktop/src/i18n/context.tsx
+@@ -3,12 +3,14 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
+ import { getHermesConfigRecord, type HermesConfigRecord, saveHermesConfig } from '@/hermes'
+ 
+ import { TRANSLATIONS } from './catalog'
+-import { DEFAULT_LOCALE, localeConfigValue, normalizeLocale } from './languages'
++import { DEFAULT_LOCALE, isSupportedLocaleValue, localeConfigValue, normalizeLocale } from './languages'
+ import { setRuntimeI18nLocale } from './runtime'
+ import type { Locale, Translations } from './types'
+ 
+ export { LOCALE_META } from './languages'
+ 
++const DESKTOP_LOCALE_STORAGE_KEY = 'hermes.desktop.locale'
++
+ export interface I18nConfigClient {
+   getConfig: () => Promise<HermesConfigRecord>
+   saveConfig: (config: HermesConfigRecord) => Promise<{ ok: boolean }>
+@@ -51,6 +53,43 @@ export function withConfigDisplayLanguage(config: HermesConfigRecord, locale: Lo
+   }
+ }
+ 
++function readRememberedLocale(): Locale | null {
++  if (typeof window === 'undefined') {
++    return null
++  }
++
++  try {
++    const raw = window.localStorage.getItem(DESKTOP_LOCALE_STORAGE_KEY)
++
++    return isSupportedLocaleValue(raw) ? normalizeLocale(raw) : null
++  } catch {
++    return null
++  }
++}
++
++function rememberLocale(locale: Locale): void {
++  if (typeof window === 'undefined') {
++    return
++  }
++
++  try {
++    window.localStorage.setItem(DESKTOP_LOCALE_STORAGE_KEY, localeConfigValue(locale))
++  } catch {
++    // Local Desktop preference only; config persistence remains the source of
++    // truth when storage is unavailable.
++  }
++}
++
++function preferredLocale(configLocale: unknown, rememberedLocale: Locale | null): Locale {
++  const fromConfig = normalizeLocale(configLocale)
++
++  if (fromConfig !== DEFAULT_LOCALE) {
++    return fromConfig
++  }
++
++  return rememberedLocale ?? fromConfig
++}
++
+ function toError(error: unknown): Error {
+   return error instanceof Error ? error : new Error(String(error))
+ }
+@@ -82,7 +121,7 @@ export interface I18nProviderProps {
+ }
+ 
+ export function I18nProvider({ children, configClient = defaultConfigClient, initialLocale }: I18nProviderProps) {
+-  const [locale, setLocaleState] = useState<Locale>(() => normalizeLocale(initialLocale))
++  const [locale, setLocaleState] = useState<Locale>(() => normalizeLocale(initialLocale ?? readRememberedLocale()))
+   const [isLoadingConfig, setIsLoadingConfig] = useState(false)
+   const [isSavingLocale, setIsSavingLocale] = useState(false)
+   const [configLoadError, setConfigLoadError] = useState<Error | null>(null)
+@@ -108,13 +147,16 @@ export function I18nProvider({ children, configClient = defaultConfigClient, ini
+       .getConfig()
+       .then(config => {
+         if (!cancelled) {
+-          setLocaleState(normalizeLocale(getConfigDisplayLanguage(config)))
++          const next = preferredLocale(getConfigDisplayLanguage(config), readRememberedLocale())
++
++          rememberLocale(next)
++          setLocaleState(next)
+         }
+       })
+       .catch(error => {
+         if (!cancelled) {
+           setConfigLoadError(toError(error))
+-          setLocaleState(DEFAULT_LOCALE)
++          setLocaleState(readRememberedLocale() ?? DEFAULT_LOCALE)
+         }
+       })
+       .finally(() => {
+@@ -134,6 +176,7 @@ export function I18nProvider({ children, configClient = defaultConfigClient, ini
+ 
+       setSaveError(null)
+       setLocaleState(next)
++      rememberLocale(next)
+ 
+       if (!configClient) {
+         return
+@@ -152,6 +195,7 @@ export function I18nProvider({ children, configClient = defaultConfigClient, ini
+         const nextError = toError(error)
+ 
+         setLocaleState(previousLocale)
++        rememberLocale(previousLocale)
+         setSaveError(nextError)
+ 
+         throw nextError
+diff --git a/apps/desktop/src/i18n/languages.test.ts b/apps/desktop/src/i18n/languages.test.ts
+index 792aad5f5..0d8256ab4 100644
+--- a/apps/desktop/src/i18n/languages.test.ts
++++ b/apps/desktop/src/i18n/languages.test.ts
+@@ -15,6 +15,8 @@ describe('desktop i18n languages', () => {
+     expect(normalizeLocale('zh_HK')).toBe('zh-hant')
+     expect(normalizeLocale('ja')).toBe('ja')
+     expect(normalizeLocale('ja-JP')).toBe('ja')
++    expect(normalizeLocale('ru')).toBe('ru')
++    expect(normalizeLocale('ru-RU')).toBe('ru')
+   })
+ 
+   it('falls back to English for empty or unsupported values', () => {
+@@ -27,11 +29,13 @@ describe('desktop i18n languages', () => {
+     expect(isSupportedLocaleValue('zh-CN')).toBe(true)
+     expect(isSupportedLocaleValue('zh-TW')).toBe(true)
+     expect(isSupportedLocaleValue('ja-JP')).toBe(true)
++    expect(isSupportedLocaleValue('ru-RU')).toBe(true)
+     expect(isSupportedLocaleValue('de')).toBe(false)
+     expect(isLocale('zh-CN')).toBe(false)
+     expect(isLocale('zh')).toBe(true)
+     expect(isLocale('zh-hant')).toBe(true)
+     expect(isLocale('ja')).toBe(true)
++    expect(isLocale('ru')).toBe(true)
+   })
+ 
+   it('returns the persisted config value for supported locales', () => {
+@@ -39,5 +43,6 @@ describe('desktop i18n languages', () => {
+     expect(localeConfigValue('zh')).toBe('zh')
+     expect(localeConfigValue('zh-hant')).toBe('zh-hant')
+     expect(localeConfigValue('ja')).toBe('ja')
++    expect(localeConfigValue('ru')).toBe('ru')
+   })
+ })
+diff --git a/apps/desktop/src/i18n/languages.ts b/apps/desktop/src/i18n/languages.ts
+index 5b4990f49..04fd1f5e3 100644
+--- a/apps/desktop/src/i18n/languages.ts
++++ b/apps/desktop/src/i18n/languages.ts
+@@ -26,6 +26,12 @@ export const LOCALE_OPTIONS = [
+     name: '日本語',
+     englishName: 'Japanese',
+     configValue: 'ja'
++  },
++  {
++    id: 'ru',
++    name: 'Русский',
++    englishName: 'Russian',
++    configValue: 'ru'
+   }
+ ] as const satisfies readonly { configValue: string; englishName: string; id: Locale; name: string }[]
+ 
+@@ -62,7 +68,10 @@ const LOCALE_ALIASES: Record<string, Locale> = {
+   zh_hant_hk: 'zh-hant',
+   ja: 'ja',
+   'ja-jp': 'ja',
+-  ja_jp: 'ja'
++  ja_jp: 'ja',
++  ru: 'ru',
++  'ru-ru': 'ru',
++  ru_ru: 'ru'
+ }
+ 
+ export function isLocale(value: unknown): value is Locale {
+diff --git a/apps/desktop/src/i18n/ru.ts b/apps/desktop/src/i18n/ru.ts
+new file mode 100644
+index 000000000..699082dac
+--- /dev/null
++++ b/apps/desktop/src/i18n/ru.ts
+@@ -0,0 +1,836 @@
++import { defineLocale } from './define-locale'
++
++export const ru = defineLocale({
++  common: {
++    apply: 'Применить',
++    back: 'Назад',
++    save: 'Сохранить',
++    saving: 'Сохранение...',
++    cancel: 'Отмена',
++    change: 'Изменить',
++    choose: 'Выбрать',
++    clear: 'Очистить',
++    close: 'Закрыть',
++    collapse: 'Свернуть',
++    confirm: 'Подтвердить',
++    connect: 'Подключить',
++    connecting: 'Подключение',
++    continue: 'Продолжить',
++    copied: 'Скопировано',
++    copy: 'Копировать',
++    copyFailed: 'Не удалось скопировать',
++    delete: 'Удалить',
++    docs: 'Документация',
++    done: 'Готово',
++    error: 'Ошибка',
++    failed: 'Сбой',
++    free: 'Бесплатно',
++    loading: 'Загрузка...',
++    notSet: 'Не задано',
++    refresh: 'Обновить',
++    remove: 'Удалить',
++    replace: 'Заменить',
++    retry: 'Повторить',
++    run: 'Запустить',
++    send: 'Отправить',
++    set: 'Задать',
++    skip: 'Пропустить',
++    update: 'Обновить',
++    on: 'Вкл',
++    off: 'Выкл'
++  },
++
++  boot: {
++    ready: 'Hermes Desktop готов',
++    desktopBootFailedWithMessage: message => `Не удалось запустить Desktop: ${message}`,
++    steps: {
++      connectingGateway: 'Подключение к desktop gateway',
++      loadingSettings: 'Загрузка настроек Hermes',
++      loadingSessions: 'Загрузка недавних сессий',
++      startingDesktopConnection: 'Запуск desktop-подключения',
++      startingHermesDesktop: 'Запуск Hermes Desktop...'
++    },
++    errors: {
++      backgroundExited: 'Фоновый процесс Hermes завершился.',
++      backgroundExitedDuringStartup: 'Фоновый процесс Hermes завершился во время запуска.',
++      backendStopped: 'Backend остановлен',
++      desktopBootFailed: 'Не удалось запустить Desktop',
++      gatewaySignInRequired: 'Нужен вход в gateway',
++      ipcBridgeUnavailable: 'Desktop IPC bridge недоступен.'
++    },
++    failure: {
++      title: 'Hermes не смог запуститься',
++      description: 'Фоновый gateway не поднялся. Попробуйте шаги восстановления ниже. Чаты и настройки не удаляются.',
++      remoteTitle: 'Нужен вход в удаленный gateway',
++      remoteDescription: 'Сессия удаленного gateway истекла. Войдите снова, чтобы переподключиться.',
++      retry: 'Повторить',
++      repairInstall: 'Восстановить установку',
++      useLocalGateway: 'Использовать локальный gateway',
++      openLogs: 'Открыть логи',
++      repairHint: 'Восстановление повторно запускает установщик и может занять несколько минут.',
++      remoteSignInHint: 'Откроет окно входа в gateway.',
++      hideRecentLogs: 'Скрыть последние логи',
++      showRecentLogs: 'Показать последние логи',
++      signedInTitle: 'Вход выполнен',
++      signedInMessage: 'Переподключение к удаленному gateway...',
++      signInIncompleteTitle: 'Вход не завершен',
++      signInIncompleteMessage: 'Окно входа закрылось до завершения авторизации.',
++      signInFailed: 'Не удалось войти',
++      signInToRemoteGateway: 'Войти в удаленный gateway',
++      signInWithProvider: provider => `Войти через ${provider}`,
++      identityProvider: 'провайдер идентификации'
++    }
++  },
++
++  notifications: {
++    region: 'Уведомления',
++    hide: 'Скрыть',
++    show: 'Показать',
++    more: count => `Еще ${count} ${count === 1 ? 'уведомление' : 'уведомлений'}`,
++    clearAll: 'Очистить все',
++    dismiss: 'Закрыть уведомление',
++    details: 'Подробности',
++    copyDetail: 'Скопировать детали',
++    copyDetailFailed: 'Не удалось скопировать детали уведомления',
++    backendOutOfDateTitle: 'Backend устарел',
++    backendOutOfDateMessage: 'Backend Hermes старее этой версии Desktop и может работать некорректно.',
++    updateHermes: 'Обновить Hermes',
++    updateReadyTitle: 'Обновление готово',
++    updateReadyMessage: count => `Доступно новых изменений: ${count}.`,
++    seeWhatsNew: 'Что нового',
++    errors: {
++      elevenLabsNeedsKey: 'Для ElevenLabs STT нужен ELEVENLABS_API_KEY.',
++      elevenLabsRejectedKey: 'ElevenLabs отклонил API key (401).',
++      methodNotAllowed: 'Desktop backend отклонил запрос (405). Перезапустите Hermes Desktop.',
++      microphonePermission: 'Доступ к микрофону запрещен.',
++      openaiRejectedApiKey: 'OpenAI отклонил API key.',
++      openaiRejectedApiKeyWithStatus: status => `OpenAI отклонил API key (${status} invalid_api_key).`,
++      openaiTtsNeedsKey: 'Для OpenAI TTS нужен VOICE_TOOLS_OPENAI_KEY или OPENAI_API_KEY.'
++    },
++    voice: {
++      configureSpeechToText: 'Настройте speech-to-text, чтобы использовать голосовой режим.',
++      couldNotStartSession: 'Не удалось начать голосовую сессию',
++      microphoneAccessDenied: 'Доступ к микрофону запрещен.',
++      microphoneConstraintsUnsupported: 'Ограничения микрофона не поддерживаются этим устройством.',
++      microphoneFailed: 'Ошибка микрофона',
++      microphoneInUse: 'Микрофон уже используется другим приложением.',
++      microphonePermissionDenied: 'Разрешение на микрофон отклонено.',
++      microphoneStartFailed: 'Не удалось начать запись с микрофона.',
++      microphoneUnsupported: 'Эта среда не поддерживает запись с микрофона.',
++      noMicrophone: 'Микрофон не найден.',
++      noSpeechDetected: 'Речь не обнаружена',
++      playbackFailed: 'Не удалось воспроизвести голос',
++      recordingFailed: 'Не удалось записать голос',
++      transcriptionFailed: 'Не удалось распознать речь',
++      transcriptionUnavailable: 'Распознавание речи пока недоступно.',
++      tryRecordingAgain: 'Попробуйте записать снова.',
++      unavailable: 'Голос недоступен'
++    },
++    native: {
++      approvalTitle: 'Нужно подтверждение',
++      approveAction: 'Разрешить',
++      rejectAction: 'Отклонить',
++      inputTitle: 'Нужен ввод',
++      inputBody: 'Hermes ждет ваш ответ.',
++      turnDoneTitle: 'Hermes завершил работу',
++      turnDoneBody: 'Ответ готов.',
++      turnErrorTitle: 'Ход завершился ошибкой',
++      backgroundDoneTitle: 'Фоновая задача завершена',
++      backgroundFailedTitle: 'Фоновая задача завершилась ошибкой'
++    }
++  },
++
++  titlebar: {
++    hideSidebar: 'Скрыть боковую панель',
++    showSidebar: 'Показать боковую панель',
++    search: 'Поиск',
++    searchTitle: 'Искать сессии, экраны и действия',
++    swapSidebarSides: 'Поменять панели местами',
++    swapSidebarSidesTitle: 'Поменять местами сессии и файловый браузер',
++    hideRightSidebar: 'Скрыть правую панель',
++    showRightSidebar: 'Показать правую панель',
++    muteHaptics: 'Отключить отклик',
++    unmuteHaptics: 'Включить отклик',
++    openSettings: 'Открыть настройки',
++    openKeybinds: 'Горячие клавиши'
++  },
++
++  language: {
++    label: 'Язык',
++    description: 'Выберите язык интерфейса Desktop.',
++    saving: 'Сохранение языка...',
++    saveError: 'Не удалось обновить язык',
++    switchTo: 'Переключить язык',
++    searchPlaceholder: 'Искать языки...',
++    noResults: 'Языки не найдены'
++  },
++
++  settings: {
++    closeSettings: 'Закрыть настройки',
++    exportConfig: 'Экспорт конфигурации',
++    importConfig: 'Импорт конфигурации',
++    resetToDefaults: 'Сбросить по умолчанию',
++    resetConfirm: 'Сбросить все настройки Hermes к значениям по умолчанию?',
++    exportFailed: 'Экспорт не удался',
++    resetFailed: 'Сброс не удался',
++    nav: {
++      providers: 'Провайдеры',
++      providerAccounts: 'Аккаунты',
++      providerApiKeys: 'API ключи',
++      gateway: 'Gateway',
++      apiKeys: 'Инструменты и ключи',
++      keysTools: 'Инструменты',
++      keysSettings: 'Настройки',
++      mcp: 'MCP',
++      archivedChats: 'Архив чатов',
++      about: 'О программе',
++      notifications: 'Уведомления'
++    },
++    sections: {
++      model: 'Модель',
++      chat: 'Чат',
++      appearance: 'Внешний вид',
++      workspace: 'Рабочая область',
++      safety: 'Безопасность',
++      memory: 'Память и контекст',
++      voice: 'Голос',
++      advanced: 'Дополнительно'
++    },
++    searchPlaceholder: {
++      about: 'О Hermes Desktop',
++      config: 'Поиск настроек...',
++      gateway: 'Подключение gateway...',
++      keys: 'Поиск API ключей...',
++      mcp: 'Поиск MCP серверов...',
++      sessions: 'Поиск архивных сессий...'
++    },
++    modeOptions: {
++      light: { label: 'Светлая', description: 'Светлые поверхности Desktop' },
++      dark: { label: 'Темная', description: 'Рабочее пространство с низкой яркостью' },
++      system: { label: 'Системная', description: 'Следовать настройкам ОС' }
++    },
++    appearance: {
++      title: 'Внешний вид',
++      intro: 'Настройки отображения только для Desktop. Режим управляет яркостью, тема — акцентами и стилем чата.',
++      colorMode: 'Цветовой режим',
++      colorModeDesc: 'Выберите фиксированный режим или позвольте Hermes следовать системе.',
++      toolViewTitle: 'Отображение вызовов инструментов',
++      toolViewDesc: 'Продуктовый режим скрывает сырой payload; технический показывает полный ввод/вывод.',
++      translucencyTitle: 'Прозрачность окна',
++      translucencyDesc: 'Показывать рабочий стол сквозь окно. Только macOS и Windows.',
++      product: 'Продуктовый',
++      productDesc: 'Понятная активность инструментов с краткими сводками.',
++      technical: 'Технический',
++      technicalDesc: 'Показывать сырые аргументы/результаты инструментов и низкоуровневые детали.',
++      themeTitle: 'Тема',
++      themeDesc: 'Палитры Desktop. Выбранный режим применяется поверх темы.',
++      themeProfileNote: profile => `Сохранено для профиля ${profile} — у каждого профиля своя тема.`,
++      installTitle: 'Установить из VS Code',
++      installDesc: 'Вставьте id расширения Marketplace, чтобы превратить его цветовую тему в палитру Desktop.',
++      installPlaceholder: 'publisher.extension',
++      installButton: 'Установить',
++      installing: 'Установка...',
++      installError: 'Не удалось установить эту тему.',
++      installed: name => `Установлена тема “${name}”.`,
++      removeTheme: 'Удалить тему',
++      importedBadge: 'Импортировано'
++    },
++    notifications: {
++      title: 'Уведомления',
++      intro: 'Нативные уведомления Desktop, отдельно от уведомлений внутри приложения.',
++      enableAll: 'Включить уведомления',
++      enableAllDesc: 'Главный переключатель. Если выключить его, все уведомления ниже замолчат.',
++      focusedHint: 'Уведомления о завершении показываются, только когда Hermes работает в фоне.',
++      test: 'Отправить тестовое уведомление',
++      testTitle: 'Hermes',
++      testBody: 'Уведомления работают.',
++      testSent: 'Тест отправлен. Если ничего не появилось, проверьте разрешения ОС и режим фокусировки.',
++      testUnsupported: 'Эта система не поддерживает нативные уведомления.',
++      completionSoundTitle: 'Звук завершения',
++      completionSoundDesc: 'Проигрывается, когда ход агента завершен.',
++      completionSoundPreview: 'Прослушать'
++    },
++    config: {
++      none: 'Нет',
++      noneParen: '(нет)',
++      notSet: 'Не задано',
++      commaSeparated: 'значения через запятую',
++      loading: 'Загрузка конфигурации Hermes...',
++      emptyTitle: 'Нечего настраивать',
++      emptyDesc: 'В этой секции нет изменяемых настроек.',
++      failedLoad: 'Не удалось загрузить настройки',
++      autosaveFailed: 'Автосохранение не удалось',
++      imported: 'Конфигурация импортирована',
++      invalidJson: 'Некорректный JSON конфигурации'
++    },
++    credentials: {
++      pasteKey: 'Вставить ключ',
++      pasteLabelKey: label => `Вставить ключ ${label}`,
++      optional: 'Необязательно',
++      enterValueFirst: 'Сначала введите значение.',
++      couldNotSave: 'Не удалось сохранить учетные данные.',
++      remove: 'Удалить',
++      or: 'или',
++      escToCancel: 'Esc для отмены',
++      getKey: 'Получить ключ',
++      saving: 'Сохранение'
++    },
++    about: {
++      heading: 'Hermes Desktop',
++      version: value => `Версия ${value}`,
++      versionUnavailable: 'Версия недоступна',
++      updates: 'Обновления',
++      checkNow: 'Проверить сейчас',
++      checking: 'Проверка...',
++      seeWhatsNew: 'Что нового',
++      releaseNotes: 'Примечания к релизу',
++      onLatest: 'Установлена последняя версия.',
++      installing: 'Обновление уже устанавливается.',
++      cantUpdate: 'Эта сборка не может обновить себя из приложения.',
++      cantReach: 'Не удалось связаться с сервером обновлений.',
++      tapCheck: 'Нажмите "Проверить сейчас", чтобы найти обновления.',
++      updateReady: count => `Готово новое обновление (${count} изменений).`,
++      lastChecked: age => `Последняя проверка ${age}`,
++      justNowSuffix: ' · только что',
++      automaticUpdates: 'Автоматические обновления',
++      automaticUpdatesDesc: 'Hermes проверяет обновления в фоне и сообщает, когда они готовы.',
++      branchCommit: (branch, commit) => `Ветка ${branch} · Коммит ${commit}`,
++      never: 'никогда',
++      justNow: 'только что',
++      minAgo: count => `${count} мин назад`,
++      hoursAgo: count => `${count} ч назад`,
++      daysAgo: count => `${count} дн назад`
++    }
++  },
++
++  modelPicker: {
++    title: 'Сменить модель',
++    current: 'текущая:',
++    unknown: '(неизвестно)',
++    search: 'Фильтр провайдеров и моделей...',
++    noModels: 'Модели не найдены.',
++    addProvider: 'Добавить провайдера',
++    loadFailed: 'Не удалось загрузить модели',
++    noAuthenticatedProviders: 'Нет авторизованных провайдеров.',
++    pro: 'Pro',
++    proNeedsSubscription: 'Для Pro моделей нужна платная подписка Nous.',
++    free: 'Бесплатно',
++    freeTier: 'Бесплатный уровень',
++    priceTitle: 'Цена ввода / вывода за миллион токенов'
++  },
++
++  modelVisibility: {
++    title: 'Модели',
++    search: 'Поиск моделей',
++    noAuthenticatedProviders: 'Нет авторизованных провайдеров.',
++    addProvider: 'Добавить провайдера...'
++  },
++
++  composer: {
++    message: 'Сообщение',
++    wakingProfile: profile => `Пробуждение профиля ${profile}...`,
++    placeholderStarting: 'Запуск Hermes...',
++    placeholderReconnecting: 'Переподключение к Hermes...',
++    placeholderFollowUp: 'Отправить продолжение',
++    newSessionPlaceholders: [
++      'Что строим?',
++      'Дайте Hermes задачу',
++      'Что нужно сделать?',
++      'Опишите, что вам нужно',
++      'С чего начнем?',
++      'Спросите что угодно',
++      'Начните с цели'
++    ],
++    followUpPlaceholders: [
++      'Отправить продолжение',
++      'Добавить контекст',
++      'Уточнить запрос',
++      'Что дальше?',
++      'Продолжим',
++      'Развить дальше',
++      'Поправить или продолжить'
++    ],
++    startVoice: 'Начать голосовой разговор',
++    queueMessage: 'Поставить сообщение в очередь',
++    steer: 'Направить текущий запуск',
++    stop: 'Остановить',
++    send: 'Отправить',
++    speaking: 'Говорит',
++    transcribing: 'Распознавание',
++    thinking: 'Думает',
++    muted: 'Микрофон выключен',
++    listening: 'Слушает',
++    muteMic: 'Выключить микрофон',
++    unmuteMic: 'Включить микрофон',
++    stopListening: 'Остановить прослушивание и отправить',
++    stopShort: 'Стоп',
++    endConversation: 'Завершить голосовой разговор',
++    endShort: 'Завершить',
++    stopDictation: 'Остановить диктовку',
++    transcribingDictation: 'Распознавание диктовки',
++    voiceDictation: 'Голосовая диктовка',
++    lookupLoading: 'Поиск...',
++    lookupNoMatches: 'Нет совпадений.',
++    lookupTry: 'Попробуйте',
++    lookupOr: 'или',
++    commonCommands: 'Частые команды',
++    hotkeys: 'Горячие клавиши',
++    helpFooter: 'открывает полную панель · Backspace закрывает',
++    attachUrlTitle: 'Прикрепить URL',
++    attachUrlDesc: 'Hermes загрузит страницу и добавит ее как контекст для этого хода.',
++    urlPlaceholder: 'https://example.com/post',
++    urlHintPre: 'Укажите полный URL, например ',
++    attach: 'Прикрепить',
++    queued: count => `В очереди: ${count}`,
++    attachmentOnly: 'Ход только с вложением',
++    emptyTurn: 'Пустой ход',
++    attachments: count => `Вложений: ${count}`,
++    editingInComposer: 'Редактирование в композере',
++    editingQueuedInComposer: 'Редактирование хода из очереди',
++    queueEdit: 'Изменить',
++    queueSendNext: 'Далее',
++    queueSend: 'Отправить',
++    queueDelete: 'Удалить',
++    previewUnavailable: 'Предпросмотр недоступен',
++    previewLabel: label => `Предпросмотр ${label}`,
++    couldNotPreview: label => `Не удалось показать ${label}`,
++    removeAttachment: label => `Удалить ${label}`,
++    dictating: 'Диктовка',
++    preparingAudio: 'Подготовка аудио',
++    speakingResponse: 'Озвучивание ответа',
++    readingAloud: 'Чтение вслух',
++    attachLabel: 'Прикрепить',
++    files: 'Файлы...',
++    folder: 'Папка...',
++    images: 'Изображения...',
++    pasteImage: 'Вставить изображение',
++    url: 'URL...',
++    promptSnippets: 'Шаблоны промптов...',
++    tipPre: 'Совет: введите ',
++    tipPost: ', чтобы ссылаться на файлы прямо в тексте.',
++    snippetsTitle: 'Шаблоны промптов',
++    snippetsDesc: 'Выберите стартовый промпт для композера.',
++    dropFiles: 'Перетащите файлы для прикрепления',
++    dropSession: 'Перетащите, чтобы сослаться на этот чат',
++    commandDescs: {
++      '/help': 'полный список команд и горячих клавиш',
++      '/clear': 'начать новую сессию',
++      '/resume': 'возобновить прошлую сессию',
++      '/details': 'настроить детализацию транскрипта',
++      '/copy': 'скопировать выделение или последний ответ ассистента',
++      '/quit': 'выйти из hermes'
++    },
++    hotkeyDescs: {
++      'composer.mention': 'сослаться на файлы, папки, URL, git',
++      'composer.slash': 'палитра slash-команд',
++      'composer.help': 'эта краткая помощь',
++      'composer.sendNewline': 'отправить · Shift+Enter для новой строки',
++      'composer.sendQueued': 'отправить следующий ход из очереди',
++      'keybinds.openPanel': 'все горячие клавиши',
++      'composer.cancel': 'закрыть окно · отменить запуск',
++      'composer.history': 'переключать окно / историю'
++    },
++    snippets: {
++      codeReview: {
++        label: 'Код-ревью',
++        description: 'Проверить текущие изменения на регрессии, потерянные случаи и недостающие тесты.',
++        text: 'Пожалуйста, проверь это на баги, регрессии и недостающие тесты.'
++      },
++      implementationPlan: {
++        label: 'План реализации',
++        description: 'Наметить подход перед правками, чтобы diff оставался сфокусированным.',
++        text: 'Пожалуйста, составь краткий план реализации перед изменением кода.'
++      },
++      explainThis: {
++        label: 'Объясни это',
++        description: 'Разобрать, как работает выбранный код, и указать ключевые файлы.',
++        text: 'Пожалуйста, объясни, как это работает, и укажи ключевые файлы.'
++      }
++    }
++  },
++
++  sidebar: {
++    nav: {
++      'new-session': 'Новая сессия',
++      skills: 'Навыки и инструменты',
++      messaging: 'Сообщения',
++      artifacts: 'Артефакты'
++    },
++    searchAria: 'Поиск сессий',
++    searchPlaceholder: 'Поиск сессий...',
++    clearSearch: 'Очистить поиск',
++    noMatch: query => `Нет сессий по запросу “${query}”.`,
++    results: 'Результаты',
++    pinned: 'Закрепленные',
++    sessions: 'Сессии',
++    cronJobs: 'Cron-задачи',
++    groupAriaGrouped: 'Показать сессии единым списком',
++    groupAriaUngrouped: 'Группировать сессии по рабочей области',
++    groupTitleGrouped: 'Убрать группировку',
++    groupTitleUngrouped: 'Группировать по рабочей области',
++    allPinned: 'Все здесь закреплено. Открепите чат, чтобы он появился в недавних.',
++    shiftClickHint: 'Shift-click по чату, чтобы закрепить',
++    noWorkspace: 'Без рабочей области',
++    newSessionIn: label => `Новая сессия в ${label}`,
++    reorderWorkspace: label => `Изменить порядок рабочей области ${label}`,
++    showMoreIn: (count, label) => `Показать еще ${count} в ${label}`,
++    loading: 'Загрузка...',
++    loadMore: 'Загрузить еще',
++    loadCount: step => `Загрузить еще ${step}`,
++    row: {
++      pin: 'Закрепить',
++      unpin: 'Открепить',
++      copyId: 'Скопировать ID',
++      export: 'Экспорт',
++      rename: 'Переименовать',
++      archive: 'Архивировать',
++      newWindow: 'Новое окно',
++      copyIdFailed: 'Не удалось скопировать ID сессии',
++      actionsFor: title => `Действия для ${title}`,
++      sessionActions: 'Действия сессии',
++      sessionRunning: 'Сессия выполняется',
++      needsInput: 'Нужен ваш ввод',
++      waitingForAnswer: 'Ожидание вашего ответа',
++      handoffOrigin: platform => `Передано из ${platform}`,
++      renamed: 'Переименовано',
++      renameFailed: 'Переименование не удалось',
++      renameTitle: 'Переименовать сессию',
++      renameDesc: 'Задайте чату понятное название. Оставьте пустым, чтобы очистить.',
++      untitledPlaceholder: 'Сессия без названия',
++      ageNow: 'сейчас',
++      ageDay: 'д',
++      ageHour: 'ч',
++      ageMin: 'м'
++    }
++  },
++
++  statusStack: {
++    agents: 'Агенты',
++    background: count => `Фоновые: ${count}`,
++    subagents: count => `Субагентов: ${count}`,
++    todos: (done, total) => `Задачи ${done}/${total}`,
++    running: 'Выполняется',
++    stop: 'Остановить',
++    dismiss: 'Скрыть',
++    exit: code => `код выхода ${code}`
++  },
++
++  shell: {
++    windowControls: 'Управление окном',
++    paneControls: 'Управление панелями',
++    appControls: 'Управление приложением',
++    modelMenu: {
++      search: 'Поиск моделей',
++      noModels: 'Модели не найдены',
++      editModels: 'Редактировать модели...',
++      fast: 'Быстро',
++      medium: 'Средне'
++    },
++    modelOptions: {
++      noOptions: 'Для этой модели нет опций',
++      options: 'Опции',
++      thinking: 'Мышление',
++      fast: 'Быстро',
++      effort: 'Усилие',
++      minimal: 'Минимум',
++      low: 'Низкое',
++      medium: 'Среднее',
++      high: 'Высокое',
++      max: 'Максимум',
++      updateFailed: 'Не удалось обновить опции модели',
++      fastFailed: 'Не удалось обновить быстрый режим'
++    },
++    gatewayMenu: {
++      gateway: 'Gateway',
++      connected: 'Подключено',
++      connecting: 'Подключение',
++      offline: 'Офлайн',
++      inferenceReady: 'Inference готов',
++      inferenceNotReady: 'Inference не готов',
++      checkingInference: 'Проверка inference',
++      disconnected: 'Отключено',
++      openSystem: 'Открыть системную панель',
++      connection: label => `Подключение: ${label}`,
++      recentActivity: 'Недавняя активность',
++      viewAllLogs: 'Все логи ->',
++      messagingPlatforms: 'Платформы сообщений'
++    },
++    statusbar: {
++      unknown: 'неизвестно',
++      restart: 'перезапуск',
++      update: 'обновить',
++      updateInProgress: 'Идет обновление',
++      commitsBehind: (count, branch) => `${count} коммитов позади ${branch}`,
++      desktopVersion: version => `Hermes Desktop v${version}`,
++      backendVersion: version => `Backend v${version}`,
++      clientLabel: version => `client v${version}`,
++      backendLabel: version => `backend v${version}`,
++      commit: sha => `коммит ${sha}`,
++      branch: branch => `ветка ${branch}`,
++      closeCommandCenter: 'Закрыть командный центр',
++      openCommandCenter: 'Открыть командный центр',
++      showTerminal: 'Показать терминал',
++      hideTerminal: 'Скрыть терминал',
++      gateway: 'Gateway',
++      gatewayReady: 'готов',
++      gatewayNeedsSetup: 'нужна настройка',
++      gatewayChecking: 'проверка',
++      gatewayConnecting: 'подключение',
++      gatewayOffline: 'офлайн',
++      gatewayTitle: 'Статус Hermes inference gateway',
++      agents: 'Агенты',
++      closeAgents: 'Закрыть агентов',
++      openAgents: 'Открыть агентов',
++      subagents: count => `субагентов: ${count}`,
++      failed: count => `ошибок: ${count}`,
++      running: count => `выполняется: ${count}`,
++      cron: 'Cron',
++      openCron: 'Открыть задания cron',
++      turnRunning: 'Выполняется',
++      currentTurnElapsed: 'Текущий ход',
++      contextUsage: 'Использование контекста',
++      session: 'Сессия',
++      runtimeSessionElapsed: 'Время runtime-сессии',
++      yoloOn: 'YOLO включен — опасные команды подтверждаются автоматически.',
++      yoloOff: 'YOLO выключен — нажмите, чтобы автоматически подтверждать опасные команды.',
++      modelNone: 'нет',
++      noModel: 'нет модели',
++      switchModel: 'Сменить модель',
++      openModelPicker: 'Открыть выбор модели',
++      modelTitle: (provider, model) => `Модель · ${provider}: ${model}`,
++      providerModelTitle: (provider, model) => `${provider} · ${model}`
++    }
++  },
++
++  rightSidebar: {
++    aria: 'Правая панель',
++    panelsAria: 'Панели справа',
++    files: 'Файлы',
++    terminal: 'Терминал',
++    noFolderSelected: 'Папка не выбрана',
++    changeCwdTitle: 'Изменить рабочую директорию',
++    remotePickerTitle: 'Выбрать удаленную папку',
++    remotePickerDescription: 'Просмотр папок на подключенном backend.',
++    remotePickerSelect: 'Выбрать папку',
++    folderTip: cwd => `${cwd} — нажмите, чтобы сменить папку`,
++    openFolder: 'Открыть папку',
++    refreshTree: 'Обновить дерево',
++    collapseAll: 'Свернуть все папки',
++    previewUnavailable: 'Предпросмотр недоступен',
++    couldNotPreview: path => `Не удалось показать ${path}`,
++    noProjectTitle: 'Нет проекта',
++    noProjectBody: 'Задайте рабочую директорию в статус-баре, чтобы просматривать файлы.',
++    unreadableTitle: 'Нельзя прочитать',
++    unreadableBody: error => `Не удалось прочитать папку (${error}).`,
++    emptyTitle: 'Пусто',
++    emptyBody: 'Эта папка пуста.',
++    treeErrorTitle: 'Ошибка дерева',
++    treeErrorBody: 'При отрисовке дерева файлов возникла ошибка.',
++    tryAgain: 'Повторить',
++    loadingTree: 'Загрузка дерева файлов',
++    loadingFiles: 'Загрузка файлов',
++    terminalHide: 'Скрыть терминал',
++    addToChat: 'Добавить в чат'
++  },
++
++  updates: {
++    stages: {
++      idle: 'Подготовка...',
++      prepare: 'Подготовка...',
++      fetch: 'Загрузка...',
++      pull: 'Почти готово...',
++      pydeps: 'Завершение...',
++      restart: 'Перезапуск Hermes...',
++      manual: 'Обновите из терминала',
++      error: 'Обновление остановлено'
++    },
++    checking: 'Проверка обновлений...',
++    checkFailedTitle: 'Не удалось проверить обновления',
++    tryAgain: 'Повторить',
++    notAvailableTitle: 'Обновление недоступно',
++    unsupportedMessage: 'Эта версия Hermes не может обновить себя из приложения.',
++    connectionRetry: 'Проверьте подключение и повторите.',
++    latestBody: 'Установлена последняя версия.',
++    allSetTitle: 'Все готово',
++    availableTitle: 'Доступно обновление',
++    availableBody: 'Новая версия Hermes готова к установке.',
++    updateNow: 'Обновить сейчас',
++    maybeLater: 'Позже',
++    moreChanges: count => `+ еще ${count} изменений.`,
++    manualTitle: 'Обновить из терминала',
++    manualBody: 'Hermes установлен из командной строки, поэтому обновления выполняются там же:',
++    manualPickedUp: 'Hermes подхватит новую версию при следующем запуске.',
++    copy: 'Копировать',
++    copied: 'Скопировано',
++    done: 'Готово',
++    applyingBody: 'Обновлятор Hermes откроется в отдельном окне и перезапустит Hermes после завершения.',
++    applyingClose: 'Hermes закроется, чтобы применить обновление.',
++    errorTitle: 'Обновление не завершилось',
++    errorBody: 'Ничего не потеряно. Можно попробовать снова.',
++    notNow: 'Не сейчас'
++  },
++
++  install: {
++    stageStates: {
++      pending: 'Ожидание',
++      running: 'Установка',
++      succeeded: 'Готово',
++      skipped: 'Пропущено',
++      failed: 'Ошибка'
++    },
++    oneTimeTitle: 'Hermes нужна однократная установка',
++    installCommand: 'Команда установки',
++    copyCommand: 'Скопировать команду',
++    viewDocs: 'Открыть документацию',
++    installTo: 'Будет установлено в',
++    retryAfterRun: 'Я выполнил это — повторить',
++    failedTitle: 'Установка не удалась',
++    settingUpTitle: 'Настройка Hermes Agent',
++    finishingTitle: 'Завершение',
++    progress: (completed, total) => `Выполнено шагов: ${completed} из ${total}`,
++    currentStage: stage => ` -- сейчас: ${stage}`,
++    fetchingManifest: 'Получение манифеста установщика...',
++    error: 'Ошибка',
++    hideOutput: 'Скрыть вывод установщика',
++    showOutput: 'Показать вывод установщика',
++    lines: count => `строк: ${count}`,
++    noOutput: 'Вывода пока нет.',
++    cancelling: 'Отмена...',
++    cancelInstall: 'Отменить установку',
++    transcriptSaved: 'Полный лог сохранен в',
++    copiedOutput: 'Скопировано!',
++    copyOutput: 'Копировать вывод',
++    reloadRetry: 'Перезагрузить и повторить'
++  },
++
++  onboarding: {
++    headerTitle: 'Настроим Hermes Agent',
++    headerDesc: 'Подключите провайдера модели, чтобы начать чат. Большинство вариантов настраиваются в один клик.',
++    preparingInstall: 'Hermes завершает установку. При первом запуске это обычно занимает меньше минуты.',
++    starting: 'Запуск Hermes...',
++    startChatting: 'Начать',
++    docs: provider => `Документация ${provider}`,
++    recommended: 'Рекомендуется',
++    openRouterPitch: 'Сотни моделей с одним ключом — хороший вариант по умолчанию',
++    connected: 'Подключено',
++    defaultModel: 'Модель по умолчанию',
++    change: 'Изменить',
++    freeTier: 'Бесплатный уровень'
++  },
++
++  agents: {
++    title: 'Агенты',
++    emptyTitle: 'Нет активных агентов',
++    emptyDesc: 'Фоновые и параллельные агенты появятся здесь.',
++    agentsCount: count => `Агентов: ${count}`,
++    tokensK: k => `${k}k токенов`,
++    tokens: value => `${value} токенов`
++  },
++
++  commandCenter: {
++    commandCenter: 'Командный центр',
++    recentLogs: 'Последние логи',
++    statTokens: 'Токены ввода/вывода',
++    dailyTokens: 'Токены по дням',
++    settings: 'Настройки',
++    appearance: 'Внешний вид',
++    refresh: 'Обновить',
++    noResults: 'Ничего не найдено.',
++    noSessions: 'Сессий пока нет.'
++  },
++
++  assistant: {
++    thread: {
++      loadingSession: 'Загрузка сессии',
++      showEarlier: 'Показать более ранние сообщения',
++      loadingResponse: 'Hermes загружает ответ',
++      thinking: 'Думает',
++      today: time => `Сегодня, ${time}`,
++      yesterday: time => `Вчера, ${time}`,
++      copy: 'Копировать',
++      refresh: 'Обновить',
++      moreActions: 'Еще действия',
++      branchNewChat: 'Ответвить в новый чат',
++      readAloudFailed: 'Не удалось прочитать вслух',
++      preparingAudio: 'Подготовка аудио...',
++      stopReading: 'Остановить чтение',
++      readAloud: 'Читать вслух',
++      editMessage: 'Редактировать сообщение',
++      scrollToBottom: 'К последнему сообщению',
++      stop: 'Остановить',
++      restorePrevious: 'Восстановить предыдущий checkpoint',
++      restoreCheckpoint: 'Восстановить checkpoint',
++      restoreFromHere: 'Восстановить checkpoint — повторить с этого промпта',
++      restoreTitle: 'Восстановить до этого checkpoint?',
++      restoreBody: 'Все после этого промпта будет удалено из беседы, и промпт будет запущен снова.',
++      restoreConfirm: 'Восстановить и повторить',
++      restoreNext: 'Восстановить следующий checkpoint',
++      goForward: 'Вперед',
++      sendEdited: 'Отправить измененное сообщение',
++      attachingFile: 'Прикрепление...'
++    },
++    approval: {
++      gatewayDisconnected: 'Hermes gateway не подключен',
++      sendFailed: 'Не удалось отправить подтверждение',
++      run: 'Запустить',
++      command: 'Команда',
++      moreOptions: 'Другие варианты подтверждения',
++      allowSession: 'Разрешить в этой сессии',
++      alwaysAllowMenu: 'Всегда разрешать...',
++      jumpToApproval: 'Нужно подтверждение',
++      reject: 'Отклонить',
++      alwaysTitle: 'Всегда разрешать эту команду?',
++      alwaysDescription: pattern =>
++        `Это добавит шаблон “${pattern}” в постоянный allowlist (~/.hermes/config.yaml). Hermes больше не будет спрашивать про похожие команды.`,
++      alwaysAllow: 'Всегда разрешать'
++    },
++    clarify: {
++      notReady: 'Уточняющий вопрос еще не готов',
++      gatewayDisconnected: 'Hermes gateway не подключен',
++      sendFailed: 'Не удалось отправить уточнение',
++      loadingQuestion: 'Загрузка вопроса...',
++      other: 'Другое (введите ответ)',
++      placeholder: 'Введите ответ...',
++      shortcutSuffix: ' для отправки',
++      back: 'Назад',
++      skip: 'Пропустить',
++      send: 'Отправить'
++    },
++    tool: {
++      code: 'Код',
++      copyCode: 'Копировать код',
++      renderingImage: 'Рендер изображения',
++      copyOutput: 'Копировать вывод',
++      copyCommand: 'Копировать команду',
++      copyContent: 'Копировать содержимое',
++      copyUrl: 'Копировать URL',
++      copyResults: 'Копировать результаты',
++      copyQuery: 'Копировать запрос',
++      copyFile: 'Копировать файл',
++      copyPath: 'Копировать путь',
++      outputAlt: 'Вывод инструмента',
++      rawResponse: 'Сырой ответ',
++      copyActivity: 'Копировать активность',
++      recoveredOne: 'Восстановлено после 1 сбойного шага',
++      recoveredMany: count => `Восстановлено после ${count} сбойных шагов`,
++      failedOne: '1 шаг завершился ошибкой',
++      failedMany: count => `${count} шагов завершились ошибкой`,
++      statusRunning: 'Выполняется',
++      statusError: 'Ошибка',
++      statusRecovered: 'Восстановлено',
++      statusDone: 'Готово'
++    }
++  },
++
++  prompts: {
++    gatewayDisconnected: 'Hermes gateway не подключен',
++    sudoSendFailed: 'Не удалось отправить sudo пароль',
++    secretSendFailed: 'Не удалось отправить секрет',
++    sudoTitle: 'Пароль администратора',
++    sudoDesc: 'Hermes нужен sudo пароль для привилегированной команды. Он отправляется только локальному агенту.',
++    sudoPlaceholder: 'sudo пароль',
++    secretTitle: 'Нужен секрет',
++    secretDesc: 'Hermes нужны учетные данные, чтобы продолжить.',
++    secretPlaceholder: 'секретное значение'
++  }
++})
+diff --git a/apps/desktop/src/i18n/types.ts b/apps/desktop/src/i18n/types.ts
+index dcf1028fb..3d457e0b0 100644
+--- a/apps/desktop/src/i18n/types.ts
++++ b/apps/desktop/src/i18n/types.ts
+@@ -5,7 +5,7 @@
+ // partial locales should use `defineLocale()` so missing desktop-only strings
+ // fall back to English while new keys remain type-checked.
+ 
+-export type Locale = 'en' | 'zh' | 'zh-hant' | 'ja'
++export type Locale = 'en' | 'zh' | 'zh-hant' | 'ja' | 'ru'
+ 
+ interface ModeOptionCopy {
+   label: string
